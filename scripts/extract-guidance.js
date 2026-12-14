@@ -1057,4 +1057,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { parseStructText, buildDocument, readPageText, footnoteReferenceContexts, extract, verify, ids };
+module.exports = { parseStructText, readObjectStreams, linkTarget, buildDocument, readPageText, footnoteReferenceContexts, extract, verify, ids };

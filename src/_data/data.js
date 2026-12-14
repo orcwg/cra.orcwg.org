@@ -14,6 +14,7 @@ const { parseRelatedIssues } = require("./utils/issue-parser.js");
 const craReferences = require("./eu-reg-titles.json")["2024/2847"];
 const { execSync } = require("child_process");
 const { parseOfficialFAQs } = require("./parse-official-faqs.js");
+const { parseConformityAssessmentFAQs } = require("./parse-conformity-assessment-faqs.js");
 const { EC_QANDA_API_URL, parseEcQandaDocument } = require("./utils/ec-qanda-parser.js");
 const { SRP_FAQ_URL, parseSrpFaqPage, linkSrpCrossReferences } = require("./utils/srp-faq-parser.js");
 const { fetchWithFallback } = require("./utils/fetch-with-fallback.js");
@@ -816,8 +817,9 @@ async function fetchAndAddSrpFaqs(faqs) {
   return { description };
 }
 
-async function fetchOfficialFAQs(faqs, lists, rootList) {
-  const result = await parseOfficialFAQs();
+// Add the FAQs and lists of a Commission document parsed from its PDF, returning its root list
+async function addOfficialDocument(parse, faqs, lists, rootList) {
+  const result = await parse();
   faqs.push(...result.faqs);
   lists.push(...result.lists);
   result.rootList.parents.push(rootList);
@@ -856,8 +858,11 @@ async function processAllContent() {
   // Fetch and add ENISA's SRP FAQs (also handled by dynamic list system)
   const srpFaqs = await fetchAndAddSrpFaqs(faqs);
 
-  // Fetch and add CRA implementation FAQs from PDF
-  const officialFaqList = await fetchOfficialFAQs(faqs, lists, rootList);
+  // Add the Commission's "FAQs on the Cyber Resilience Act" (Markdown version of the PDF)
+  const officialFaqList = await addOfficialDocument(parseOfficialFAQs, faqs, lists, rootList);
+
+  // Add the Commission's FAQs on the conformity assessment regime (Markdown extracted from the PDF)
+  const conformityAssessmentFaqList = await addOfficialDocument(parseConformityAssessmentFAQs, faqs, lists, rootList);
 
   crossReferenceFaqsAndGuidanceRequests(faqs, guidanceRequests);
 
@@ -873,7 +878,7 @@ async function processAllContent() {
     srpList.description = srpFaqs.description;
   }
 
-  rootList.children.push(officialFaqList, ...endDynamicLists);
+  rootList.children.push(officialFaqList, conformityAssessmentFaqList, ...endDynamicLists);
 
   calculateListCounts(lists);
 

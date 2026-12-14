@@ -1,0 +1,38 @@
+{
+  "": {
+    "title": "Conformity Assessment & Notified Bodies",
+    "icon": "📜",
+    "slug": "conformity-assessment",
+    "description": "Official EU Commission FAQs on the implementation of the CRA conformity assessment regime: notified bodies, modules and accreditation"
+  },
+  "GENERAL ASPECTS": {
+    "title": "General Aspects",
+    "icon": "📌",
+    "slug": "general",
+    "description": "What notified bodies are, when their involvement is mandatory, and who notifies and oversees them"
+  },
+  "REQUIREMENTS FOR NOTIFIED BODIES": {
+    "title": "Requirements for Notified Bodies",
+    "icon": "📋",
+    "slug": "requirements",
+    "description": "Becoming a CRA notified body: requirements, assessment, establishment in the EU and independence"
+  },
+  "MODULES": {
+    "title": "Modules",
+    "icon": "🧩",
+    "slug": "modules",
+    "description": "The conformity assessment procedures of Annex VIII: modules A, B+C and H, and the evidence they require"
+  },
+  "ACCREDITATION OF NOTIFIED BODIES": {
+    "title": "Accreditation of Notified Bodies",
+    "icon": "🏅",
+    "slug": "accreditation",
+    "description": "Whether accreditation is required for notification, and what to do when no accreditation body offers it"
+  },
+  "OPERATIONAL ASPECTS": {
+    "title": "Operational Aspects",
+    "icon": "⚙️",
+    "slug": "operations",
+    "description": "How the notified bodies market works for manufacturers, and how notified bodies and authorities coordinate"
+  }
+}
