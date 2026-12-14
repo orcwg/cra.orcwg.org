@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { fetchWithFallback } = require("../src/_data/utils/fetch-with-fallback.js");
+const { fetchWithFallback, reportWarning } = require("../src/_data/utils/fetch-with-fallback.js");
 
 const URL = "https://example.europa.eu/faq";
 const originalFetch = globalThis.fetch;
@@ -160,5 +160,23 @@ describe("fallback to the snapshot", () => {
       { message: `Failed to fetch Example FAQ from ${URL} (strict mode, no fallback): ECONNRESET` }
     );
     assert.deepEqual(warnings, []);
+  });
+});
+
+describe("reportWarning", () => {
+  test("warns on the console", () => {
+    reportWarning({ title: "Example problem", message: "Something is off.", env: {}, log });
+
+    assert.deepEqual(warnings, ["⚠️  Something is off."]);
+  });
+
+  test("reports the warning to GitHub Actions", () => {
+    const summaryPath = path.join(snapshotDir, "summary.md");
+    const env = { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summaryPath };
+
+    reportWarning({ title: "Example problem", message: "Something is off.", env, log });
+
+    assert.deepEqual(warnings, ["⚠️  Something is off.", "::warning title=Example problem::Something is off."]);
+    assert.equal(fs.readFileSync(summaryPath, "utf8"), "> [!WARNING]\n> Something is off.\n\n");
   });
 });
