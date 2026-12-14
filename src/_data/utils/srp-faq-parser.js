@@ -9,8 +9,13 @@
  *
  * Questions are numbered by ENISA ("4. When will ..."); the number is returned
  * separately from the question text. Questions ENISA changed in the last update
- * are marked "[UPDATED]"; the marker is removed from the question text and
- * returned as the `updated` flag. Answers are converted to Markdown.
+ * are marked "[UPDATED]", and questions added in the last update "[NEW]"; the
+ * markers are removed from the question text and returned as the `updated` and
+ * `added` flags. ENISA has numbered two questions alike (a "[NEW]" question
+ * appended at the end of the list with the number of an existing one), so
+ * questions whose number was already used by an earlier question are flagged
+ * `duplicateNumber`: their number can't identify them. Answers are converted
+ * to Markdown.
  *
  * Also links the cross-references that are specific to ENISA's answers
  * ("FAQ 21", "subsection 5.1"), see linkSrpCrossReferences.
@@ -27,7 +32,7 @@ const SRP_FAQ_URL = "https://www.enisa.europa.eu/topics/product-security/single-
  *
  * @param {string} html - HTML of the FAQ page
  * @param {string} baseUrl - URL of the page, used to absolutize links
- * @returns {{ lastUpdatedAt: Date|null, intro: string|null, items: Array<{ questionNumber: string|null, question: string, updated: boolean, answer: string }> }}
+ * @returns {{ lastUpdatedAt: Date|null, intro: string|null, items: Array<{ questionNumber: string|null, duplicateNumber: boolean, question: string, updated: boolean, added: boolean, answer: string }> }}
  * @throws if the page does not contain the FAQ list, or the list is empty
  */
 function parseSrpFaqPage(html, baseUrl = SRP_FAQ_URL) {
@@ -50,6 +55,7 @@ function parseSrpFaqPage(html, baseUrl = SRP_FAQ_URL) {
   }
 
   const items = [];
+  const seenNumbers = new Set();
   const itemPattern = /<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g;
   let match;
 
@@ -60,13 +66,20 @@ function parseSrpFaqPage(html, baseUrl = SRP_FAQ_URL) {
     // "4. [UPDATED] When will ..." → question number "4", updated, question "When will ..."
     const numberMatch = title.match(/^(\d+)\.\s+(.+)$/);
     const questionNumber = numberMatch ? numberMatch[1] : null;
-    const questionText = numberMatch ? numberMatch[2].trim() : title;
-    const updatedMatch = questionText.match(/^\[UPDATED\]\s*/i);
-    const updated = Boolean(updatedMatch);
-    const question = updatedMatch ? questionText.slice(updatedMatch[0].length) : questionText;
+    let question = numberMatch ? numberMatch[2].trim() : title;
+
+    // Leading "[UPDATED]" / "[NEW]" markers (in any order, case-insensitive)
+    const markers = { updated: false, added: false };
+    let markerMatch;
+    while ((markerMatch = question.match(/^\[(UPDATED|NEW)\]\s*/i)) !== null) {
+      markers[markerMatch[1].toUpperCase() === "NEW" ? "added" : "updated"] = true;
+      question = question.slice(markerMatch[0].length);
+    }
 
     if (question && answer) {
-      items.push({ questionNumber, question, updated, answer });
+      const duplicateNumber = questionNumber !== null && seenNumbers.has(questionNumber);
+      if (questionNumber !== null) seenNumbers.add(questionNumber);
+      items.push({ questionNumber, duplicateNumber, question, updated: markers.updated, added: markers.added, answer });
     }
   }
 
