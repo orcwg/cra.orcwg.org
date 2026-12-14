@@ -79,7 +79,7 @@ test("keeps line breaks and strikethrough in answers", () => {
 
 test("keeps absolute links and makes relative links absolute", () => {
   assert.match(byNumber("8").answer, /\[SRP Glossary\]\(https:\/\/www\.enisa\.europa\.eu\/topics\/product-security\/single-reporting-platform-srp\/cra-srp-glossary2\)/);
-  assert.match(byNumber("17").answer, /\[AR User Manual\]\(https:\/\/www\.enisa\.europa\.eu\/topics\/product-security\/single-reporting-platform-srp\/cra-srp-ar-user-manual\)/);
+  assert.match(byNumber("17").answer, /\[AR User Manual\]\(https:\/\/www\.enisa\.europa\.eu\/topics\/product-security\/vulnerability-services\/eu-incident-response-and-cyber-crisis-management\/single-reporting-platform-srp\/cra-srp-ar-user-manual\)/);
 });
 
 test("decodes HTML entities in answers", () => {
