@@ -29,7 +29,7 @@ test("returns a null intro when the page has no intro paragraphs", () => {
 test("extracts every question/answer pair in page order", () => {
   assert.deepEqual(
     items.map(item => item.questionNumber),
-    ["1", "4", "7", "8", "9", "13", "17", "27", null]
+    ["1", "4", "7", "8", "9", "13", "17", "26", "27", "26", null]
   );
 });
 
@@ -46,6 +46,37 @@ test("removes ENISA's [UPDATED] marker from questions and flags them as updated"
 test("does not flag questions without the [UPDATED] marker as updated", () => {
   assert.equal(byNumber("1").updated, false);
   assert.equal(items[items.length - 1].updated, false);
+});
+
+test("removes ENISA's [NEW] marker from questions and flags them as added", () => {
+  const added = items.filter(item => item.added);
+  assert.deepEqual(added.map(item => item.question), ["What can do CSIRTs do with the information submitted via the CRA SRP?"]);
+  assert.equal(added[0].updated, false);
+  assert.deepEqual(items.filter(item => !item.added).map(item => item.added), Array(items.length - 1).fill(false));
+});
+
+test("removes both markers when a question is marked [NEW] and [UPDATED]", () => {
+  const html = fixture.replace("26. [NEW] What can do", "26. [UPDATED] [new] What can do");
+  const item = parseSrpFaqPage(html).items.find(item => item.added);
+  assert.equal(item.question, "What can do CSIRTs do with the information submitted via the CRA SRP?");
+  assert.equal(item.updated, true);
+});
+
+test("flags questions numbered like an earlier question, keeping ENISA's number", () => {
+  const numbered26 = items.filter(item => item.questionNumber === "26");
+  assert.equal(numbered26.length, 2);
+  assert.equal(numbered26[0].question, "How are the 72-hour and Final Report counters calculated?");
+  assert.equal(numbered26[0].duplicateNumber, false);
+  assert.equal(numbered26[1].question, "What can do CSIRTs do with the information submitted via the CRA SRP?");
+  assert.equal(numbered26[1].duplicateNumber, true);
+  assert.deepEqual(items.filter(item => item.duplicateNumber).length, 1);
+});
+
+test("does not flag unnumbered questions as duplicates", () => {
+  const html = fixture.replace(/<dt>Did you not find[^<]*<\/dt>/, "<dt>Any other question?</dt>\n<dd><p>Ask us.</p></dd>\n$&");
+  const unnumbered = parseSrpFaqPage(html).items.filter(item => item.questionNumber === null);
+  assert.equal(unnumbered.length, 2);
+  assert.deepEqual(unnumbered.map(item => item.duplicateNumber), [false, false]);
 });
 
 test("normalizes whitespace and non-breaking spaces in questions", () => {

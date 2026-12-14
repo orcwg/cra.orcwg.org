@@ -103,16 +103,33 @@ function wrapError(message, cause) {
   return new Error(`${message}: ${cause.message}`, { cause });
 }
 
-// Warn on the console and, in GitHub Actions, as a workflow annotation and
-// a job summary entry
 function reportFallback({ name, url, snapshotDate, error, env, log }) {
   const date = snapshotDate.toISOString();
-  const message = `${name} could not be fetched from ${url} (${error.message}). Using the snapshot from ${date} instead.`;
+  reportWarning({
+    title: `${name} built from snapshot`,
+    message: `${name} could not be fetched from ${url} (${error.message}). Using the snapshot from ${date} instead.`,
+    env,
+    log
+  });
+}
 
+/**
+ * Warn about a problem with an official FAQ page that doesn't stop the build
+ *
+ * Warns on the console and, in GitHub Actions, as a workflow annotation and
+ * a job summary entry, so that the problem doesn't go unnoticed.
+ *
+ * @param {Object} options
+ * @param {string} options.title - Short title (annotation title)
+ * @param {string} options.message - Full message
+ * @param {Object} [options.env] - Environment variables (defaults to process.env)
+ * @param {Object} [options.log] - Logger with a warn method (defaults to console)
+ */
+function reportWarning({ title, message, env = process.env, log = console }) {
   log.warn(`⚠️  ${message}`);
 
   if (env.GITHUB_ACTIONS === "true") {
-    log.warn(`::warning title=${name} built from snapshot::${message}`);
+    log.warn(`::warning title=${title}::${message}`);
   }
 
   if (env.GITHUB_STEP_SUMMARY) {
@@ -120,4 +137,4 @@ function reportFallback({ name, url, snapshotDate, error, env, log }) {
   }
 }
 
-module.exports = { fetchWithFallback, SNAPSHOT_DIR, FETCH_TIMEOUT_MS };
+module.exports = { fetchWithFallback, reportWarning, SNAPSHOT_DIR, FETCH_TIMEOUT_MS };

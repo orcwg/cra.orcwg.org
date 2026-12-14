@@ -14,9 +14,10 @@ const { parseRelatedIssues } = require("./utils/issue-parser.js");
 const craReferences = require("./eu-reg-titles.json")["2024/2847"];
 const { execSync } = require("child_process");
 const { parseOfficialFAQs } = require("./parse-official-faqs.js");
+const { parseConformityAssessmentFAQs } = require("./parse-conformity-assessment-faqs.js");
 const { EC_QANDA_API_URL, parseEcQandaDocument } = require("./utils/ec-qanda-parser.js");
 const { SRP_FAQ_URL, parseSrpFaqPage, linkSrpCrossReferences } = require("./utils/srp-faq-parser.js");
-const { fetchWithFallback } = require("./utils/fetch-with-fallback.js");
+const { fetchWithFallback, reportWarning } = require("./utils/fetch-with-fallback.js");
 const { createApiArray } = require("./utils/api-formatter.js");
 // The Commission's guidance, extracted from its PDF by
 // scripts/extract-guidance.js (regenerate with `npm run extract-guidance`)
@@ -777,10 +778,32 @@ async function fetchAndAddSrpFaqs(faqs) {
     description = `**Message from ENISA**: _"${introText}"_\n\n**Last updated**: ${dateStr}`;
   }
 
-  for (const { questionNumber, question, updated, answer } of items) {
-    const id = questionNumber
+  // Questions numbered like an earlier one can't be identified by their number
+  // (ENISA once numbered a new question with an existing number): the first
+  // question keeps the `faq_<n>` id, the others are identified by their
+  // question slug, like unnumbered questions. Warn, as the numbering is
+  // likely a mistake that ENISA will fix, changing those ids.
+  const duplicates = items.filter(item => item.duplicateNumber);
+  if (duplicates.length > 0) {
+    reportWarning({
+      title: "Duplicate question numbers on ENISA's SRP FAQ page",
+      message: `ENISA's SRP FAQ page (${SRP_FAQ_URL}) numbers several questions alike; ` +
+        duplicates.map(item => {
+          const first = items.find(other => other.questionNumber === item.questionNumber);
+          return `question ${item.questionNumber} "${item.question}" has the number of "${first.question}" and is identified by its question slug instead`;
+        }).join("; ") + "."
+    });
+  }
+
+  for (const { questionNumber, duplicateNumber, question, updated, added, answer } of items) {
+    const id = questionNumber && !duplicateNumber
       ? `${_linkResolutionContext}/faq_${questionNumber}`
       : `${_linkResolutionContext}/${createSlug(question)}`;
+
+    // Questions ENISA marked "[NEW]" were added in the page's last update
+    const faqCreatedAt = added ? lastUpdatedAt : createdAt;
+    // Only questions ENISA marked "[UPDATED]" changed in the page's last update
+    const faqLastUpdatedAt = updated ? lastUpdatedAt : faqCreatedAt;
 
     faqs.push({
       id,
@@ -797,11 +820,10 @@ async function fetchAndAddSrpFaqs(faqs) {
       permalink: `/faq/${id}/`,
       _linkResolutionContext,
       _linkPreprocessor: linkSrpCrossReferences,  // "FAQ 21", "subsection 5.1"
-      createdAt,
-      // Only questions ENISA marked "[UPDATED]" changed in the page's last update
-      lastUpdatedAt: updated ? lastUpdatedAt : createdAt,
-      _isNew: isNew(createdAt),
-      _recentlyUpdated: recentlyUpdated(createdAt, updated ? lastUpdatedAt : createdAt),
+      createdAt: faqCreatedAt,
+      lastUpdatedAt: faqLastUpdatedAt,
+      _isNew: isNew(faqCreatedAt),
+      _recentlyUpdated: recentlyUpdated(faqCreatedAt, faqLastUpdatedAt),
       author: "European Union Agency for Cybersecurity (ENISA)",
       authorUrl: "https://www.enisa.europa.eu/",
       license: "ENISA legal notice",
@@ -816,8 +838,9 @@ async function fetchAndAddSrpFaqs(faqs) {
   return { description };
 }
 
-async function fetchOfficialFAQs(faqs, lists, rootList) {
-  const result = await parseOfficialFAQs();
+// Add the FAQs and lists of a Commission document parsed from its PDF, returning its root list
+async function addOfficialDocument(parse, faqs, lists, rootList) {
+  const result = await parse();
   faqs.push(...result.faqs);
   lists.push(...result.lists);
   result.rootList.parents.push(rootList);
@@ -856,8 +879,11 @@ async function processAllContent() {
   // Fetch and add ENISA's SRP FAQs (also handled by dynamic list system)
   const srpFaqs = await fetchAndAddSrpFaqs(faqs);
 
-  // Fetch and add CRA implementation FAQs from PDF
-  const officialFaqList = await fetchOfficialFAQs(faqs, lists, rootList);
+  // Add the Commission's "FAQs on the Cyber Resilience Act" (Markdown version of the PDF)
+  const officialFaqList = await addOfficialDocument(parseOfficialFAQs, faqs, lists, rootList);
+
+  // Add the Commission's FAQs on the conformity assessment regime (Markdown extracted from the PDF)
+  const conformityAssessmentFaqList = await addOfficialDocument(parseConformityAssessmentFAQs, faqs, lists, rootList);
 
   crossReferenceFaqsAndGuidanceRequests(faqs, guidanceRequests);
 
@@ -873,7 +899,7 @@ async function processAllContent() {
     srpList.description = srpFaqs.description;
   }
 
-  rootList.children.push(officialFaqList, ...endDynamicLists);
+  rootList.children.push(officialFaqList, conformityAssessmentFaqList, ...endDynamicLists);
 
   calculateListCounts(lists);
 
