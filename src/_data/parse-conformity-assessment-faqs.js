@@ -115,12 +115,14 @@ async function parseConformityAssessmentFAQs(mdPath = MD_PATH) {
   const disclaimer = `${documentDisclaimer}<br><br>${CONVERSION_NOTICE}`;
   const dateStr = PUBLISHED.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+  // The document has no introduction; its disclaimer is the Commission's message,
+  // quoted on the list like the intro of the "FAQs on the Cyber Resilience Act"
   const rootConfig = listConfig[""];
   const rootList = createList({
     id: rootConfig.slug,
     title: rootConfig.title,
     icon: rootConfig.icon,
-    description: `${rootConfig.description}\n\n**Published**: ${dateStr}`,
+    description: `**Message from the European Commission**: _"${documentDisclaimer}"_\n\n**Published**: ${dateStr}`,
     level: 0
   });
   rootList._documentTitle = title;
