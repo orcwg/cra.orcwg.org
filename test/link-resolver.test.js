@@ -399,3 +399,17 @@ describe("findUnresolvedReferences", () => {
     assert.deepEqual(unresolved("Write `[[maintainers/nope]]`.\n\n```markdown\n[[maintainers/nope]]\n```"), []);
   });
 });
+
+describe("EU act citations", () => {
+  const url = (text) => text.match(/\]\(([^) ]+)/)?.[1];
+
+  test("links a regulation cited with (EC) and No, and a decision", () => {
+    assert.equal(url(resolveLinks("Article 2(13) of Regulation (EC) No 765/2008 defines")), "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0765");
+    assert.equal(url(resolveLinks("the modules set out in Decision No 768/2008")), "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008D0768");
+    assert.equal(url(resolveLinks("Regulation (EU) 2019/881 (Cybersecurity Act)")), "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0881");
+  });
+
+  test("leaves an act it doesn't know as written", () => {
+    assert.equal(resolveLinks("Regulation (EC) No 339/93"), "Regulation (EC) No 339/93");
+  });
+});

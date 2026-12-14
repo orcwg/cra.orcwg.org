@@ -41,6 +41,10 @@
       "description": "Browse the official FAQs of the EU Commission"
     },
     {
+      "list": "conformity-assessment",
+      "description": "Browse the Commission's FAQs on notified bodies, conformity assessment modules and accreditation"
+    },
+    {
       "url": "/official-guidance/",
       "title": "🇪🇺 Official Guidance",
       "description": "Read the Commission's official guidance on the application of the CRA, with links to every section and point"

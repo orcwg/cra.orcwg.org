@@ -157,5 +157,28 @@
     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
     "cite": "AI-ACT",
     "cite_name": "the AI Act"
+  },
+  "765/2008": {
+    "short_name": "Accreditation Regulation",
+    "full_title": "Regulation (EC) No 765/2008 of the European Parliament and of the Council of 9 July 2008 setting out the requirements for accreditation and market surveillance relating to the marketing of products and repealing Regulation (EEC) No 339/93",
+    "status": "Regulation",
+    "description": "Sets out the requirements for the accreditation of conformity assessment bodies by national accreditation bodies, which the CRA relies on for the assessment of notified bodies.",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0765"
+  },
+  "768/2008": {
+    "short_name": "New Legislative Framework Decision",
+    "full_title": "Decision No 768/2008/EC of the European Parliament and of the Council of 9 July 2008 on a common framework for the marketing of products, and repealing Council Decision 93/465/EEC",
+    "status": "Decision",
+    "description": "Lays down the common framework for EU product legislation, including the conformity assessment modules (A to H) on which the CRA's procedures in Annex VIII are based.",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008D0768"
+  },
+  "2019/881": {
+    "short_name": "Cybersecurity Act (CSA)",
+    "full_title": "Regulation (EU) 2019/881 of the European Parliament and of the Council of 17 April 2019 on ENISA (the European Union Agency for Cybersecurity) and on information and communications technology cybersecurity certification and repealing Regulation (EU) No 526/2013 (Cybersecurity Act)",
+    "status": "Regulation",
+    "description": "Gives ENISA a permanent mandate and establishes the European cybersecurity certification framework, whose schemes can be used to demonstrate conformity with the CRA's essential requirements.",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019R0881",
+    "cite": "CSA",
+    "cite_name": "the CSA"
   }
 }

@@ -307,9 +307,10 @@ function resolveLinks(markdown, linkResolutionContext, internalLinks, craReferen
     });
   }
 
-  // Convert EU Directive/Regulation patterns to links using a single comprehensive regex
-  // Captures patterns like: "Directive 2014/53", "Regulation (EU) 2024/2847", "Implementing Regulation (EU) 748/2012", "Delegated Directive 2025/123", etc.
-  result = replaceOutsideLinks(result, /(?:Commission\s+)?(Delegated|Implementing|)\s*(Directive|Regulation)\s*(?:\(EU\)\s*)?(?:No\s+)?(\d{3,4}\/\d{2,4})/g, (match, prefix, type, yearNum) => {
+  // Convert EU Directive/Regulation/Decision patterns to links using a single comprehensive regex
+  // Captures patterns like: "Directive 2014/53", "Regulation (EU) 2024/2847", "Regulation (EC) No 765/2008", "Decision No 768/2008",
+  // "Implementing Regulation (EU) 748/2012", "Delegated Directive 2025/123", etc.
+  result = replaceOutsideLinks(result, /(?:Commission\s+)?(Delegated|Implementing|)\s*(Directive|Regulation|Decision)\s*(?:\((?:EU|EC)\)\s*)?(?:No\s+)?(\d{3,4}\/\d{2,4})/g, (match, prefix, type, yearNum) => {
     const regData = euRegData[yearNum];
     if (regData) {
       return mdLink(match, regData.url, `⚖️ ${regData.short_name} - ${regData.description}`);
