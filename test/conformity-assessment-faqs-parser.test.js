@@ -99,6 +99,7 @@ describe("parseConformityAssessmentFAQs", () => {
       assert.equal(faq._linkResolutionContext, "cab");
       assert.equal(faq._linkPreprocessor, linkConformityAssessmentReferences);
     }
+    assert.match(rootList.description, /^\*\*Message from the European Commission\*\*: _"This document is prepared by the Commission services[^"]*new horizontal questions\."_/);
     assert.match(rootList.description, /\*\*Published\*\*: 11 December 2026/);
   });
 });
