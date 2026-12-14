@@ -57,20 +57,20 @@ describe("parseMarkdown", () => {
 describe("parseConformityAssessmentFAQs", () => {
   test("builds a root list, a sublist per section and an FAQ per question of the current document", async () => {
     const { rootList, lists, faqs } = await parseConformityAssessmentFAQs();
-    assert.equal(rootList.id, "conformity-assessment");
-    assert.equal(rootList.permalink, "/faq/conformity-assessment/");
+    assert.equal(rootList.id, "cab");
+    assert.equal(rootList.permalink, "/faq/cab/");
     assert.deepEqual(
       lists.map((l) => l.id),
-      ["conformity-assessment", "conformity-assessment/general", "conformity-assessment/requirements", "conformity-assessment/modules", "conformity-assessment/accreditation", "conformity-assessment/operations"]
+      ["cab", "cab/general", "cab/requirements", "cab/modules", "cab/accreditation", "cab/operations"]
     );
     assert.deepEqual(rootList.children, lists.slice(1));
     assert.equal(faqs.length, 28);
     assert.deepEqual(faqs.map((f) => f.questionNumber), [...Array(28).keys()].map((i) => String(i + 1)));
-    assert.equal(faqs[0].id, "conformity-assessment/faq_1");
-    assert.equal(faqs[0].permalink, "/faq/conformity-assessment/faq_1/");
+    assert.equal(faqs[0].id, "cab/faq_1");
+    assert.equal(faqs[0].permalink, "/faq/cab/faq_1/");
     assert.equal(faqs[0].question, "What is a CRA notified body and what are their tasks?");
-    assert.equal(faqs[0].parents[0].id, "conformity-assessment/general");
-    assert.equal(faqs[27].parents[0].id, "conformity-assessment/operations");
+    assert.equal(faqs[0].parents[0].id, "cab/general");
+    assert.equal(faqs[27].parents[0].id, "cab/operations");
     for (const list of lists.slice(1)) assert.ok(list.children.length > 0, `${list.id} has questions`);
   });
 
@@ -96,7 +96,7 @@ describe("parseConformityAssessmentFAQs", () => {
       assert.match(faq.disclaimer, /original PDF/);
       assert.equal(faq.createdAt, PUBLISHED);
       assert.equal(faq.lastUpdatedAt, PUBLISHED);
-      assert.equal(faq._linkResolutionContext, "conformity-assessment");
+      assert.equal(faq._linkResolutionContext, "cab");
       assert.equal(faq._linkPreprocessor, linkConformityAssessmentReferences);
     }
     assert.match(rootList.description, /\*\*Published\*\*: 11 December 2026/);
