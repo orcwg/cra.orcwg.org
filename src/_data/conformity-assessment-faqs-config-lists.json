@@ -1,7 +1,7 @@
 {
   "": {
     "title": "Conformity Assessment & Notified Bodies",
-    "icon": "✅",
+    "icon": "🛂",
     "slug": "conformity-assessment",
     "description": "Official EU Commission FAQs on the implementation of the CRA conformity assessment regime: notified bodies, modules and accreditation"
   },
@@ -13,7 +13,7 @@
   },
   "REQUIREMENTS FOR NOTIFIED BODIES": {
     "title": "Requirements for Notified Bodies",
-    "icon": "📋",
+    "icon": "✅",
     "slug": "requirements",
     "description": "Becoming a CRA notified body: requirements, assessment, establishment in the EU and independence"
   },
